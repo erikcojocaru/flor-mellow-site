@@ -1681,8 +1681,21 @@ footer {
    Custom Cursor — desktop only
    =========================== */
 @media (pointer: fine) {
-    body, a, button, .product-card, [role="button"], summary, label {
+    /* mouse-ul normal dispare doar dupa ce script.js porneste cursorul custom (.has-cursor pe <html>);
+       :where() pastreaza specificitatea, deci butoanele cu cursor: pointer raman la fel */
+    :where(.has-cursor) body,
+    :where(.has-cursor) a,
+    :where(.has-cursor) button,
+    :where(.has-cursor) .product-card,
+    :where(.has-cursor) [role="button"],
+    :where(.has-cursor) summary,
+    :where(.has-cursor) label {
         cursor: none;
+    }
+
+    html:not(.has-cursor) .cursor-dot,
+    html:not(.has-cursor) .cursor-ring {
+        opacity: 0;
     }
 
     .cursor-dot {
