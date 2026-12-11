@@ -104,6 +104,59 @@
     color: #a4161a;
 }
 
+.xmas-strip-wrap {
+    position: relative;
+}
+
+/* săgeți, doar unde există mouse/touchpad; pe telefon banda se derulează cu degetul */
+.xmas-nav {
+    position: absolute;
+    top: 122px; /* mijlocul pozelor */
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    padding: 0 0 4px;
+    border: 1px solid rgba(164, 22, 26, 0.15);
+    border-radius: 50%;
+    background: #fff;
+    color: #a4161a;
+    font-size: 1.7rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(80, 20, 25, 0.22);
+    transition: opacity 0.18s ease-out, background 0.18s ease-out, color 0.18s ease-out;
+}
+
+.xmas-nav--prev {
+    left: 8px;
+}
+
+.xmas-nav--next {
+    right: 8px;
+}
+
+.xmas-nav:hover {
+    background: #a4161a;
+    color: #fff;
+}
+
+.xmas-nav:focus-visible {
+    outline: 2px solid #a4161a;
+    outline-offset: 2px;
+}
+
+.xmas-nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (hover: none) {
+    .xmas-nav {
+        display: none;
+    }
+}
+
 .xmas-strip {
     display: flex;
     gap: 16px;
@@ -153,8 +206,11 @@
     background: #f6ece8;
 }
 
+/* coloană, ca pozele să înceapă la aceeași înălțime și când numele are două rânduri */
 .xmas-mini {
     position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
 .xmas-mini-offer {

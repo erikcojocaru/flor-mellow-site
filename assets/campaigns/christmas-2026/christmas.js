@@ -1,7 +1,8 @@
 /* =====================================================================
    Flor Mellow – Crăciun 2026
    - prima pagină: secțiunea „Colecția de sărbători”, construită automat
-     din produsele cu badge CRĂCIUN (.product-badge--xmas), bradul primul;
+     din produsele cu badge CRĂCIUN (.product-badge--xmas), în ordine
+     aleatorie la fiecare încărcare, cu săgeți pentru mouse;
    - catalog: butonul „Crăciun” în filtre; catalog.html#craciun îl
      deschide direct activ.
    Se oprește singur după 4 ianuarie 2027. Curățenie după sărbători:
@@ -13,7 +14,6 @@
 
     var END = new Date(2027, 0, 5);        // vizibil până pe 4 ianuarie 2027 inclusiv
     var CHRISTMAS = new Date(2026, 11, 25);
-    var FIRST = ["grand-christmas-marshmallow-tree-brad-craciun-bezele-cluj"]; // apar primele în secțiune
     var COLLECTION = "craciun";
 
     var now = new Date();
@@ -119,14 +119,52 @@
         return btn;
     }
 
+    function shuffle(list) {
+        for (var i = list.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = list[i];
+            list[i] = list[j];
+            list[j] = tmp;
+        }
+    }
+
+    // săgeți stânga/dreapta: cu mouse-ul banda nu poate fi derulată altfel
+    function setupArrows(wrap, strip) {
+        var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function arrow(dir, label, sign) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "xmas-nav xmas-nav--" + dir;
+            btn.setAttribute("aria-label", label);
+            btn.textContent = sign;
+            btn.addEventListener("click", function () {
+                var cards = strip.children;
+                var step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : strip.clientWidth;
+                var visible = Math.max(1, Math.floor(strip.clientWidth / step) - 1);
+                strip.scrollBy({ left: (dir === "next" ? 1 : -1) * visible * step, behavior: calm ? "auto" : "smooth" });
+            });
+            wrap.appendChild(btn);
+            return btn;
+        }
+
+        var prev = arrow("prev", "Produsele anterioare", "‹");
+        var next = arrow("next", "Produsele următoare", "›");
+
+        function update() {
+            prev.disabled = strip.scrollLeft < 8;
+            next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 8;
+        }
+
+        strip.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+    }
+
     function setupHome(anchor) {
         var cards = xmasCards().filter(function (c) { return !c.classList.contains("is-soldout"); });
         if (!cards.length) return;
-        cards.sort(function (a, b) {
-            var ia = FIRST.indexOf(a.dataset.slug);
-            var ib = FIRST.indexOf(b.dataset.slug);
-            return (ia === -1 ? FIRST.length : ia) - (ib === -1 ? FIRST.length : ib);
-        });
+        shuffle(cards); // altă ordine la fiecare încărcare a paginii
 
         var beforeXmas = Math.ceil((CHRISTMAS - now) / 864e5) > 0;
         var section = document.createElement("section");
@@ -139,7 +177,7 @@
             '<h2 class="xmas-title">' + (beforeXmas ? "Crăciunul vine <span>dulce</span>." : "Sărbători <span>dulci</span>.") + "</h2>" +
             '<p class="xmas-text">Cadouri din bezea create special pentru sărbători, de la buchete și cutii până la bradul de 80 cm.</p>' +
             '</div><div class="xmas-countdown">' + countdownHTML() + "</div></div>" +
-            '<div class="xmas-strip"></div>' +
+            '<div class="xmas-strip-wrap"><div class="xmas-strip"></div></div>' +
             '<div class="xmas-collection-foot">Comandă din timp, locurile sunt limitate. ' +
             '<a href="catalog.html#' + COLLECTION + '">Vezi toată colecția în catalog →</a></div>' +
             "</div></div>";
@@ -147,6 +185,7 @@
         var strip = section.querySelector(".xmas-strip");
         cards.forEach(function (card) { strip.appendChild(miniCard(card)); });
         anchor.parentNode.insertBefore(section, anchor);
+        setupArrows(section.querySelector(".xmas-strip-wrap"), strip);
     }
 
     onReady(function () {
