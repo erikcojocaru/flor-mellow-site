@@ -127,6 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (modalTitle) modalTitle.textContent = title;
         modal.classList.toggle("is-soldout", card.classList.contains("is-soldout"));
+        modal.classList.toggle("is-offer", card.classList.contains("is-offer"));
         if (modalNote) {
             modalNote.textContent = note;
             modalNote.style.display = note ? "block" : "none";

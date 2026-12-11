@@ -153,6 +153,26 @@
     background: #f6ece8;
 }
 
+.xmas-mini {
+    position: relative;
+}
+
+.xmas-mini-offer {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 1;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #e6c078;
+    background: linear-gradient(90deg, #7d1220, #b3202f);
+    color: #fff4dc;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
 .xmas-mini-name {
     display: block;
     font-weight: 600;

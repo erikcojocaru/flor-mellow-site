@@ -106,6 +106,12 @@
         img.setAttribute("alt", title);
         btn.querySelector(".xmas-mini-name").textContent = title;
         btn.querySelector(".xmas-mini-price").textContent = priceLabel(card);
+        if (card.classList.contains("is-offer")) {
+            var offer = document.createElement("span");
+            offer.className = "xmas-mini-offer";
+            offer.textContent = "Ofertă specială";
+            btn.insertBefore(offer, img);
+        }
         btn.addEventListener("click", function () {
             var open = card.querySelector(".product-btn") || card;
             open.click(); // deschide modalul produsului, ca un click pe card

@@ -629,6 +629,62 @@ section {
     color: #a4161a;
 }
 
+/* Ofertă specială: panglică pe poză (card) + etichetă deasupra prețului (modal) */
+.product-card.is-offer .product-img-wrap {
+    position: relative;
+}
+
+/* altfel poza (position: relative) acoperă badge-ul CRĂCIUN */
+.product-card.is-offer .product-badge {
+    z-index: 2;
+}
+
+.offer-ribbon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background: linear-gradient(90deg, #7d1220, #b3202f 50%, #7d1220);
+    border-top: 1.5px solid #e6c078;
+    color: #fff4dc;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.offer-ribbon::before,
+.offer-ribbon::after {
+    content: "✦";
+    color: #e6c078;
+    letter-spacing: 0;
+}
+
+.modal.is-offer .modal-price::before {
+    content: "✦ Ofertă specială";
+    display: table;
+    margin-bottom: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #7d1220, #b3202f);
+    color: #fff4dc;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* rândurile scrise cu &#10; în data-desc apar ca rânduri separate */
+#modalDesc {
+    white-space: pre-line;
+}
+
 /* Catalog – imagini simple, full, fără rame încărcate */
 .product-img-wrap {
     border-radius: 16px;
