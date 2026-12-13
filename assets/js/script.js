@@ -736,6 +736,8 @@ document.addEventListener("DOMContentLoaded", function () {
     items = Array.from(track.querySelectorAll("img"));
 
     let rafId = null;
+    let inView = false; // caruselul e pe ecran (sau aproape)
+    let held = false; // mouse-ul e deasupra / degetul pe carusel
     let autoSpeed = 0.75; // pixeli per frame (~15px/sec la 60fps)
 
     function getLoopWidth() {
@@ -745,7 +747,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // autoplay: mișcare constantă spre dreapta, fără să atingem capătul real
     function startAuto() {
-        if (rafId !== null) return;
+        if (rafId !== null || !inView || held) return;
 
         function step() {
             const loopWidth = getLoopWidth();
@@ -799,13 +801,46 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // pauză autoplay când user-ul interacționează (hover / touch)
-    wrap.addEventListener("mouseenter", stopAuto);
-    wrap.addEventListener("mouseleave", startAuto);
-    wrap.addEventListener("touchstart", stopAuto);
-    wrap.addEventListener("touchend", startAuto);
+    function hold() {
+        held = true;
+        stopAuto();
+    }
 
-    // PORNIM autoplay (desktop + mobil)
-    startAuto();
+    function release() {
+        held = false;
+        startAuto();
+    }
+
+    wrap.addEventListener("mouseenter", hold);
+    wrap.addEventListener("mouseleave", release);
+    wrap.addEventListener("touchstart", hold, { passive: true });
+    wrap.addEventListener("touchend", release);
+
+    // Pozele (data-src) se descarcă abia când caruselul se apropie de ecran,
+    // iar autoplay-ul merge doar cât timp caruselul e pe ecran (sau aproape).
+    function loadImages() {
+        track.querySelectorAll("img[data-src]").forEach((img) => {
+            img.src = img.getAttribute("data-src");
+            img.removeAttribute("data-src");
+        });
+    }
+
+    if (!("IntersectionObserver" in window)) {
+        loadImages();
+        inView = true;
+        startAuto();
+        return;
+    }
+
+    new IntersectionObserver((entries) => {
+        inView = entries[entries.length - 1].isIntersecting;
+        if (inView) {
+            loadImages();
+            startAuto();
+        } else {
+            stopAuto();
+        }
+    }, { rootMargin: "600px 0px" }).observe(wrap);
 });
 
 // ======================
