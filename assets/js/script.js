@@ -8,6 +8,119 @@ window.openWhatsApp = function (message) {
     window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, "_blank");
 };
 
+// ======================
+// Comandă din fereastra produsului: întâi data și localitatea, apoi WhatsApp
+// ======================
+(function () {
+    const SITE = "https://www.flormellow.ro/";
+    let sheet = null;
+    let form = null;
+    let current = null;
+
+    function isoDate(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function tomorrow() {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        return isoDate(d);
+    }
+
+    function close() {
+        sheet.classList.remove("is-open");
+        if (current && current.opener) current.opener.focus();
+    }
+
+    function build() {
+        sheet = document.createElement("div");
+        sheet.className = "order-sheet";
+        sheet.innerHTML = `
+            <form class="order-card" role="dialog" aria-modal="true" aria-labelledby="orderTitle" novalidate>
+                <div class="order-product">
+                    <img class="order-thumb" alt="">
+                    <div>
+                        <div class="order-name"></div>
+                        <div class="order-meta"></div>
+                    </div>
+                </div>
+                <h4 id="orderTitle">Câteva detalii pentru comandă</h4>
+                <label class="order-field">
+                    <span>Pentru ce dată ai nevoie de produs?</span>
+                    <input type="date" name="date" required>
+                </label>
+                <label class="order-field">
+                    <span>Localitatea de livrare</span>
+                    <input type="text" name="city" placeholder="Orașul sau localitatea, oriunde în România"
+                        autocomplete="address-level2" required>
+                </label>
+                <p class="order-hint">Comenzile se fac cu minimum 24–48 de ore înainte. Restul detaliilor le stabilim împreună pe WhatsApp.</p>
+                <p class="order-error" role="alert"></p>
+                <button class="order-send" type="submit">Continuă pe WhatsApp</button>
+                <button class="order-back" type="button">Înapoi la produs</button>
+            </form>`;
+        document.body.appendChild(sheet);
+        form = sheet.querySelector("form");
+
+        sheet.addEventListener("click", (e) => {
+            if (e.target === sheet) close();
+        });
+        sheet.querySelector(".order-back").addEventListener("click", close);
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && sheet.classList.contains("is-open")) close();
+        });
+        form.addEventListener("input", (e) => {
+            e.target.closest(".order-field")?.classList.remove("has-error");
+            form.querySelector(".order-error").textContent = "";
+        });
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const dateInput = form.elements.date;
+            const cityInput = form.elements.city;
+            const city = cityInput.value.trim().replace(/\s+/g, " ");
+            let error = "";
+            if (!dateInput.value) error = "Alege data pentru care ai nevoie de produs.";
+            else if (dateInput.value < dateInput.min) error = "Alege o dată începând de mâine.";
+            if (error) dateInput.closest(".order-field").classList.add("has-error");
+            if (!city) {
+                cityInput.closest(".order-field").classList.add("has-error");
+                error = error || "Scrie localitatea de livrare.";
+            }
+            if (error) {
+                form.querySelector(".order-error").textContent = error;
+                return;
+            }
+            const when = new Date(dateInput.value + "T12:00:00").toLocaleDateString("ro-RO",
+                { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+            const lines = [
+                `Bună, aș dori să comand „${current.title}”${current.option ? " – " + current.option : ""} (${current.price} RON).`,
+                `📅 Data: ${when}`,
+                `📍 Livrare în: ${city}`,
+            ];
+            if (current.slug) lines.push(`🔗 ${SITE}p/${current.slug}.html`); // pagina cu poza produsului (tools/update-share-pages.py)
+            lines.push("Putem discuta detaliile?");
+            window.openWhatsApp(lines.join("\n"));
+            close();
+        });
+    }
+
+    // info: { title, option, price, slug, img, opener }
+    window.startOrder = function (info) {
+        if (!sheet) build();
+        current = info;
+        const thumb = sheet.querySelector(".order-thumb");
+        thumb.src = info.img || "";
+        thumb.style.display = info.img ? "" : "none";
+        sheet.querySelector(".order-name").textContent = info.title;
+        sheet.querySelector(".order-meta").textContent = (info.option ? info.option + " • " : "") + info.price + " RON";
+        form.elements.date.min = tomorrow();
+        form.querySelectorAll(".has-error").forEach((f) => f.classList.remove("has-error"));
+        form.querySelector(".order-error").textContent = "";
+        sheet.classList.add("is-open");
+        setTimeout(() => form.elements.date.focus({ preventScroll: true }), 60);
+    };
+})();
+
 // Rulează totul după ce DOM-ul e gata (script-ul este cu defer, dar să fim safe)
 document.addEventListener("DOMContentLoaded", () => {
     // ======================
@@ -157,7 +270,14 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             if (modalWhatsAppBtn) {
                 modalWhatsAppBtn.onclick = () => {
-                    window.openWhatsApp(`Bună, mă interesează „${title}” ${card.dataset.variantLabel || "mărimea"} ${key} (${formatPriceForDisplay(v.price)} RON). Putem discuta detaliile?`);
+                    window.startOrder({
+                        title,
+                        option: `${card.dataset.variantLabel || "mărimea"} ${key}`,
+                        price: formatPriceForDisplay(v.price),
+                        slug: card.dataset.slug || card.id,
+                        img: modalImages[0],
+                        opener: modalWhatsAppBtn,
+                    });
                 };
             }
             renderModalImage();
@@ -201,7 +321,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (modalDesc) modalDesc.textContent = desc;
             if (modalWhatsAppBtn) {
                 modalWhatsAppBtn.onclick = () => {
-                    window.openWhatsApp(`Bună, mă interesează produsul „${title}” (${formatPriceForDisplay(priceRaw)} RON). Putem discuta detaliile?`);
+                    window.startOrder({
+                        title,
+                        option: "",
+                        price: formatPriceForDisplay(priceRaw),
+                        slug: card.dataset.slug || card.id,
+                        img: modalImages[0],
+                        opener: modalWhatsAppBtn,
+                    });
                 };
             }
             renderModalImage();
