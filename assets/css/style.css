@@ -234,19 +234,17 @@ nav a:hover::after {
     margin-bottom: 18px;
 }
 
+/* frazele de sub subtitlu: text simplu, fără fundal, ca să nu pară butoane */
 .hero-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 6px 20px;
     margin-bottom: 26px;
-    font-size: 12px;
+    font-size: 0.82rem;
+    color: var(--text-soft);
 }
 
 .tag-pill {
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(0, 0, 0, 0.03);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1453,6 +1451,11 @@ footer {
     .hero-note,
     .hero-tags {
         justify-content: center;
+    }
+
+    .hero-tags {
+        flex-direction: column;
+        align-items: center;
     }
 
     .hero-media {
